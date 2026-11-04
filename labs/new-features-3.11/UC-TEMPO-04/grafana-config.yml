@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+  namespace: tempo-grafana-oauth
+data:
+  grafana.ini: |
+    [server]
+    root_url = %(protocol)s://%(domain)s/
+    [auth.generic_oauth]
+    enabled = true
+    name = OpenShift
+    allow_sign_up = true
+    client_id = grafana
+    client_secret = $__file{/etc/grafana-secrets/oauth/client-secret}
+    scopes = user:full
+    auth_url = https://oauth-openshift.apps.REPLACE_CLUSTER_DOMAIN/oauth/authorize
+    token_url = https://oauth-openshift.apps.REPLACE_CLUSTER_DOMAIN/oauth/token
+    api_url = https://oauth-openshift.apps.REPLACE_CLUSTER_DOMAIN/oauth/userinfo
+  provisioning-datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Tempo (Production)
+        type: tempo
+        access: proxy
+        url: https://grafana-oauth-gateway.tempo-grafana-oauth.svc:3200/api/traces/v1/prod/tempo
+        jsonData:
+          tlsAuthWithCACert: true
+          oauthPassThru: true
+        secureJsonData:
+          tlsCACert: $__file{/etc/grafana-secrets/service-ca/ca-bundle.crt}

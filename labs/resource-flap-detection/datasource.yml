@@ -1,0 +1,23 @@
+apiVersion: perses.dev/v1alpha2
+kind: PersesDatasource
+metadata:
+  name: prometheus
+  namespace: openshift-logging
+spec:
+  client:
+    kubernetesAuth:
+      enable: false
+    tls:
+      enable: true
+      insecureSkipVerify: true
+  config:
+    default: true
+    plugin:
+      kind: PrometheusDatasource
+      spec:
+        proxy:
+          kind: HTTPProxy
+          spec:
+            secret: prometheus-secret
+            url: http://prometheus.openshift-logging.svc.cluster.local:9090
+---

@@ -1,0 +1,200 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: headers-setter
+  namespace: otc-headers-setter
+spec:
+  managementState: managed
+  mode: deployment
+  replicas: 1
+  upgradeStrategy: automatic
+  networkPolicy:
+    enabled: true
+  observability:
+    metrics: {}
+  podAnnotations:
+    kubectl.kubernetes.io/default-container: otc-container
+  env:
+    - name: OTEL_BEARER_TOKEN1
+      valueFrom:
+        secretKeyRef:
+          name: headers-setter-auth1
+          key: token
+    - name: OTEL_BEARER_TOKEN2
+      valueFrom:
+        secretKeyRef:
+          name: headers-setter-auth2
+          key: token
+    - name: OTEL_BEARER_TOKEN3
+      valueFrom:
+        secretKeyRef:
+          name: headers-setter-auth3
+          key: token
+  config:
+    extensions:
+      bearertokenauth/tenant1:
+        token: ${env:OTEL_BEARER_TOKEN1}
+      bearertokenauth/tenant2:
+        token: ${env:OTEL_BEARER_TOKEN2}
+      bearertokenauth/tenant3:
+        token: ${env:OTEL_BEARER_TOKEN3}
+      headers_setter/tenant1:
+        additional_auth: bearertokenauth/tenant1
+        headers:
+          - key: X-Scope-OrgID
+            action: upsert
+            from_context: tenant_id
+            default_value: tenant1
+      headers_setter/tenant2:
+        additional_auth: bearertokenauth/tenant2
+        headers:
+          - key: X-Scope-OrgID
+            action: upsert
+            from_context: tenant_id
+            default_value: tenant2
+      headers_setter/tenant3:
+        additional_auth: bearertokenauth/tenant3
+        headers:
+          - key: X-Scope-OrgID
+            action: upsert
+            from_context: tenant_id
+            default_value: tenant3
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+            include_metadata: true
+          http:
+            endpoint: 0.0.0.0:4318
+            include_metadata: true
+    processors:
+      batch:
+        metadata_keys:
+          - tenant_id
+    connectors:
+      routing/traces:
+        default_pipelines: [traces/local]
+        error_mode: ignore
+        table:
+          - condition: resource.attributes["tenant_id"] == "tenant1"
+            context: span
+            pipelines: [traces/tenant1]
+          - condition: resource.attributes["tenant_id"] == "tenant2"
+            context: span
+            pipelines: [traces/tenant2]
+          - condition: resource.attributes["tenant_id"] == "tenant3"
+            context: span
+            pipelines: [traces/tenant3]
+      routing/logs:
+        default_pipelines: [logs/local]
+        error_mode: ignore
+        table:
+          - condition: resource.attributes["tenant_id"] == "tenant1"
+            context: log
+            pipelines: [logs/tenant1]
+          - condition: resource.attributes["tenant_id"] == "tenant2"
+            context: log
+            pipelines: [logs/tenant2]
+          - condition: resource.attributes["tenant_id"] == "tenant3"
+            context: log
+            pipelines: [logs/tenant3]
+      routing/metrics:
+        default_pipelines: [metrics/local]
+        error_mode: ignore
+        table:
+          - condition: resource.attributes["tenant_id"] == "tenant1"
+            context: metric
+            pipelines: [metrics/tenant1]
+          - condition: resource.attributes["tenant_id"] == "tenant2"
+            context: metric
+            pipelines: [metrics/tenant2]
+          - condition: resource.attributes["tenant_id"] == "tenant3"
+            context: metric
+            pipelines: [metrics/tenant3]
+    exporters:
+      debug:
+        verbosity: detailed
+      otlphttp/tenant1:
+        endpoint: http://tenant1-collector.otc-headers-setter.svc:4318
+        tls:
+          insecure: true
+        auth:
+          authenticator: headers_setter/tenant1
+      otlphttp/tenant2:
+        endpoint: http://tenant2-collector.otc-headers-setter.svc:4318
+        tls:
+          insecure: true
+        auth:
+          authenticator: headers_setter/tenant2
+      otlphttp/tenant3:
+        endpoint: http://tenant3-collector.otc-headers-setter.svc:4318
+        tls:
+          insecure: true
+        auth:
+          authenticator: headers_setter/tenant3
+    service:
+      extensions:
+        - bearertokenauth/tenant1
+        - bearertokenauth/tenant2
+        - bearertokenauth/tenant3
+        - headers_setter/tenant1
+        - headers_setter/tenant2
+        - headers_setter/tenant3
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [routing/traces]
+        traces/tenant1:
+          receivers: [routing/traces]
+          exporters: [otlphttp/tenant1]
+        traces/tenant2:
+          receivers: [routing/traces]
+          exporters: [otlphttp/tenant2]
+        traces/tenant3:
+          receivers: [routing/traces]
+          exporters: [otlphttp/tenant3]
+        traces/local:
+          receivers: [routing/traces]
+          exporters: [debug]
+        logs:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [routing/logs]
+        logs/tenant1:
+          receivers: [routing/logs]
+          exporters: [otlphttp/tenant1]
+        logs/tenant2:
+          receivers: [routing/logs]
+          exporters: [otlphttp/tenant2]
+        logs/tenant3:
+          receivers: [routing/logs]
+          exporters: [otlphttp/tenant3]
+        logs/local:
+          receivers: [routing/logs]
+          exporters: [debug]
+        metrics:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [routing/metrics]
+        metrics/tenant1:
+          receivers: [routing/metrics]
+          exporters: [otlphttp/tenant1]
+        metrics/tenant2:
+          receivers: [routing/metrics]
+          exporters: [otlphttp/tenant2]
+        metrics/tenant3:
+          receivers: [routing/metrics]
+          exporters: [otlphttp/tenant3]
+        metrics/local:
+          receivers: [routing/metrics]
+          exporters: [debug]
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888

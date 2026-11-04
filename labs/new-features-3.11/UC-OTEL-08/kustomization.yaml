@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yml
+  - secret.yml
+  - otc.yml
+  - tenant1-backend.yml
+  - tenant2-backend.yml
+  - tenant3-backend.yml
+
+namespace: otc-headers-setter

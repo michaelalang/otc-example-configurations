@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: telemetrygen-tenant1
+  namespace: otc-headers-setter
+  labels:
+    app: telemetrygen
+spec:
+  restartPolicy: Never
+  containers:
+    - name: traces
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=headers-setter-collector.otc-headers-setter.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --otlp-attributes
+        - tenant_id="tenant1"
+        - --otlp-header
+        - tenant_id="tenant1"
+    - name: logs
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - logs
+        - --otlp-endpoint=headers-setter-collector.otc-headers-setter.svc:4317
+        - --logs=1
+        - --body=tenant1 log record
+        - --rate=0
+        - --otlp-insecure
+        - --otlp-attributes
+        - tenant_id="tenant1"
+        - --otlp-header
+        - tenant_id="tenant1"
+    - name: metrics
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - metrics
+        - --otlp-endpoint=headers-setter-collector.otc-headers-setter.svc:4317
+        - --metrics=1
+        - --metric-type=Gauge
+        - --rate=0
+        - --otlp-insecure
+        - --otlp-attributes
+        - tenant_id="tenant1"
+        - --otlp-header
+        - tenant_id="tenant1"

@@ -1,0 +1,65 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: obi-collector
+  namespace: otc-obi-receiver
+spec:
+  mode: daemonset
+  serviceAccount: obi-collector
+  hostPID: true
+  hostNetwork: true
+  dnsPolicy: ClusterFirstWithHostNet
+  securityContext:
+    runAsUser: 0
+    readOnlyRootFilesystem: true
+    capabilities:
+      add:
+        - BPF
+        - SYS_PTRACE
+        - NET_RAW
+        - NET_ADMIN
+        - CHECKPOINT_RESTORE
+        - DAC_READ_SEARCH
+        - PERFMON
+      drop:
+        - ALL
+  volumes:
+    - name: var-run-obi
+      emptyDir: {}
+    - name: cgroup
+      hostPath:
+        path: /sys/fs/cgroup
+        type: Directory
+    - name: tracefs
+      hostPath:
+        path: /sys/kernel/tracing
+  volumeMounts:
+    - name: var-run-obi
+      mountPath: /var/run/obi
+    - name: cgroup
+      mountPath: /sys/fs/cgroup
+      readOnly: true
+    - name: tracefs
+      mountPath: /sys/kernel/tracing
+  config:
+    receivers:
+      obi:
+        ebpf:
+          context_propagation: headers
+        discovery:
+          instrument:
+            - k8s_namespace: otc-obi-receiver
+              k8s_pod_labels:
+                obi.instrument: "true"
+              open_ports: "8443"
+        attributes:
+          kubernetes:
+            enable: "true"
+    exporters:
+      debug:
+        verbosity: detailed
+    service:
+      pipelines:
+        traces:
+          receivers: [obi]
+          exporters: [debug]

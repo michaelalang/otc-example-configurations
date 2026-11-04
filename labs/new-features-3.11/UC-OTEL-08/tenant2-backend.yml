@@ -1,0 +1,51 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: tenant2
+  namespace: otc-headers-setter
+spec:
+  managementState: managed
+  mode: deployment
+  replicas: 1
+  upgradeStrategy: automatic
+  networkPolicy:
+    enabled: true
+  observability:
+    metrics: {}
+  env:
+    - name: OTEL_BEARER_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: headers-setter-auth2
+          key: token
+  config:
+    extensions:
+      bearertokenauth:
+        token: ${env:OTEL_BEARER_TOKEN}
+    receivers:
+      otlp:
+        protocols:
+          http:
+            endpoint: 0.0.0.0:4318
+            auth:
+              authenticator: bearertokenauth
+          grpc:
+            endpoint: 0.0.0.0:4317
+            auth:
+              authenticator: bearertokenauth
+    exporters:
+      debug:
+        verbosity: detailed
+    service:
+      extensions:
+        - bearertokenauth
+      pipelines:
+        traces:
+          receivers: [otlp]
+          exporters: [debug]
+        logs:
+          receivers: [otlp]
+          exporters: [debug]
+        metrics:
+          receivers: [otlp]
+          exporters: [debug]

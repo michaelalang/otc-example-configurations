@@ -1,0 +1,140 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: telemetrygen
+  namespace: otc-redaction
+  labels:
+    app: telemetrygen
+spec:
+  restartPolicy: Never
+  containers:
+    - name: visa
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="visa"
+        - --telemetry-attributes
+        - payment.card="4111111111111111"
+    - name: mastercard-5
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="mastercard"
+        - --telemetry-attributes
+        - payment.card="5555555555554444"
+    - name: mastercard-2
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="mastercard-2-series"
+        - --telemetry-attributes
+        - payment.card="2223000048400011"
+    - name: amex
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="amex"
+        - --telemetry-attributes
+        - payment.card="378282246310005"
+    - name: discover
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="discover"
+        - --telemetry-attributes
+        - payment.card="6011111111111117"
+    - name: jcb
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="jcb"
+        - --telemetry-attributes
+        - payment.card="3530111333300000"
+    - name: diners
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="diners"
+        - --telemetry-attributes
+        - payment.card="30569309025904"
+    - name: unionpay
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="unionpay"
+        - --telemetry-attributes
+        - payment.card="6200000000000005"
+    - name: maestro
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="maestro"
+        - --telemetry-attributes
+        - payment.card="6759649826438459"
+    - name: numeric-pan
+      image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
+      imagePullPolicy: IfNotPresent
+      args:
+        - traces
+        - --otlp-endpoint=redaction-collector.otc-redaction.svc:4317
+        - --traces=1
+        - --rate=0
+        - --otlp-insecure
+        - --telemetry-attributes
+        - payment.network="visa-numeric"
+        - --telemetry-attributes
+        - payment.card=4111111111111111

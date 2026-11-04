@@ -1,0 +1,11 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+   name: konflux-catalog-otel
+   namespace: openshift-marketplace
+spec:
+   sourceType: grpc
+   image: quay.io/redhat-user-workloads/rhosdt-tenant/otel/otel-fbc-v4-21@sha256:911673294afb88a0e589060c0524bfdf29169e49626f4d2be847156c41cfd046
+   displayName: Konflux Catalog OTEL
+   publisher: grpc
+

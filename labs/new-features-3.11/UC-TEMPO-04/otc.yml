@@ -1,0 +1,43 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: tempo-exporter
+  namespace: tempo-grafana-oauth
+spec:
+  managementState: managed
+  mode: deployment
+  replicas: 1
+  upgradeStrategy: automatic
+  observability:
+    metrics: {}
+  podAnnotations:
+    kubectl.kubernetes.io/default-container: otc-container
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+    exporters:
+      otlp/tempo:
+        endpoint: grafana-oauth-distributor.tempo-grafana-oauth.svc:4317
+        tls:
+          insecure: true
+      debug:
+        verbosity: basic
+    processors:
+      batch: {}
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [otlp/tempo, debug]
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888

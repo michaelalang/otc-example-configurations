@@ -1,0 +1,53 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: minio
+  namespace: tempo-ca-bundle
+  labels:
+    app: minio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: tls-certs
+          secret:
+            secretName: minio-tls-service
+            items:
+              - key: tls.crt
+                path: public.crt
+              - key: tls.key
+                path: private.key
+      containers:
+        - name: minio
+          image: 'quay.io/minio/minio:RELEASE.2024-12-18T13-15-44Z'
+          args:
+            - server
+            - /data
+            - --certs-dir
+            - /etc/minio/certs
+          env:
+            - name: MINIO_ROOT_USER
+              value: minio
+            - name: MINIO_ROOT_PASSWORD
+              value: minio123
+            - name: MC_INSECURE
+              value: "true"
+          ports:
+            - name: api
+              containerPort: 9000
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tls-certs
+              mountPath: /etc/minio/certs
+              readOnly: true

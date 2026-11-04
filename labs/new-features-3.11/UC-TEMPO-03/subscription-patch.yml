@@ -1,0 +1,12 @@
+# Patch Tempo Operator subscription to enable openshift.clusterTLSPolicy.
+# Adjust namespace if your Tempo Operator subscription lives elsewhere.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: tempo-product
+  namespace: openshift-operators
+spec:
+  config:
+    env:
+      - name: FEATURE_GATES
+        value: openshift.clusterTLSPolicy

@@ -1,0 +1,23 @@
+apiVersion: observability.openshift.io/v1alpha1
+kind: ObservabilityInstaller
+metadata:
+  name: tracing
+  namespace: observability-nf
+spec:
+  capabilities:
+    tracing:
+      enabled: true
+      operators:
+        install: true
+      storage:
+        objectStorage:
+          s3:
+            bucket: tracing
+            endpoint: http://minio.observability-nf.svc:9000
+            accessKeyID: minio
+            accessKeySecret:
+              name: tracing-storage
+              key: access_key_secret
+            region: us-east-1
+            tls:
+              insecure: true

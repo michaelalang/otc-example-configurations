@@ -1,0 +1,46 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: kafka-receiver
+  namespace: otc-kafka-ga
+spec:
+  managementState: managed
+  mode: sidecar
+  upgradeStrategy: automatic
+  observability:
+    metrics: {}
+  podAnnotations:
+    kubectl.kubernetes.io/default-container: otc-container
+  config:
+    receivers:
+      kafka:
+        brokers: [127.0.0.1:9092]
+        topic: otlp_logs
+        encoding: raw
+    exporters:
+      debug:
+        verbosity: detailed
+      kafka/logs2:
+        brokers: [127.0.0.1:9092]
+        topic: otlp_logs2
+        encoding: raw
+    processors:
+      transform/kafka:
+        log_statements:
+          - context: log
+            statements:
+              - set(body, Decode(body, "utf8"))
+    service:
+      pipelines:
+        logs:
+          receivers: [kafka]
+          processors: [transform/kafka]
+          exporters: [debug, kafka/logs2]
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888

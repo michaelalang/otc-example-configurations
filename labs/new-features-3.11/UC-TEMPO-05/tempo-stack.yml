@@ -1,0 +1,14 @@
+apiVersion: tempo.grafana.com/v1alpha1
+kind: TempoStack
+metadata:
+  name: mcp
+  namespace: tempo-mcp
+spec:
+  storage:
+    secret:
+      name: tempo-storage
+    type: s3
+  storageSize: 1Gi
+  template:
+    mcpServer:
+      enabled: true

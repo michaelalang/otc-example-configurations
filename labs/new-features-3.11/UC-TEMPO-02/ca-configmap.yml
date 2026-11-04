@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo-storage-ca
+  namespace: tempo-ca-bundle
+  annotations:
+    service.beta.openshift.io/inject-cabundle: "true"
+  # if you go with a Cluster-wide CA trust bundle from an external Authority use 
+  #labels:
+  #  config.openshift.io/inject-trusted-cabundle: "true"

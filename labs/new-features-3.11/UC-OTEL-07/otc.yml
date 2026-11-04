@@ -1,0 +1,60 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: k8s-leader
+  namespace: otc-k8s-leader
+spec:
+  managementState: managed
+  mode: daemonset
+  serviceAccount: otlp
+  upgradeStrategy: automatic
+  networkPolicy:
+    enabled: true
+  observability:
+    metrics: {}
+  nodeSelector:
+    node-role.kubernetes.io/worker: ""
+  podAnnotations:
+    kubectl.kubernetes.io/default-container: otc-container
+  env:
+    - name: CLUSTERNAME
+      value: example
+  config:
+    extensions:
+      k8s_leader_elector:
+        auth_type: serviceAccount
+        lease_name: k8s-events-leader
+        lease_namespace: otc-k8s-leader
+    receivers:
+      k8s_events:
+        auth_type: serviceAccount
+        namespaces:
+          - otc-k8s-leader
+        k8s_leader_elector: k8s_leader_elector
+    exporters:
+      debug:
+        verbosity: detailed
+    processors:
+      transform/clusterinject:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - set(log.attributes["openshift_cluster_name"], "${CLUSTERNAME}")
+              - set(log.attributes["openshift_log_type"], "events")
+              - set(log.attributes["log_type"], "events")
+    service:
+      extensions: [k8s_leader_elector]
+      pipelines:
+        logs:
+          receivers: [k8s_events]
+          processors: [transform/clusterinject]
+          exporters: [debug]
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888

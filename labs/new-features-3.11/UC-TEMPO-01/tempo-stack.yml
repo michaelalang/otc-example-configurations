@@ -1,0 +1,25 @@
+apiVersion: tempo.grafana.com/v1alpha1
+kind: TempoStack
+metadata:
+  name: env-injection
+  namespace: tempo-env-injection
+spec:
+  storage:
+    secret:
+      name: tempo-storage
+      type: s3
+  storageSize: 1Gi
+  envFrom:
+    - secretRef:
+        name: tempo-cache-auth
+  extraConfig:
+    tempo:
+      cache:
+        caches:
+          - roles:
+              - parquet-footer
+              - bloom
+              - frontend-search
+            redis:
+              endpoint: redis:6379
+              password: ${REDIS_PASSWORD}

@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yml
+  - minio-secret.yml
+  - minio.yml
+  - minio-service.yml
+  - tempo-stack.yml
+  - otc.yml
+
+namespace: coo-ai-traces

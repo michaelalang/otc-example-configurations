@@ -1,0 +1,9 @@
+apiVersion: v1
+data:
+  custom.conf: "<Proxy *>\n    Allow from all\n</Proxy>\nProxyPass / http://httpd:8080/\n\
+    ProxyPassReverse / http://httpd:8080/"
+immutable: false
+kind: ConfigMap
+metadata:
+  name: customconf
+  namespace: otc-obi-receiver

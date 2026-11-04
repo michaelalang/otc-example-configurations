@@ -1,0 +1,83 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: tls-profile
+  namespace: otc-tls-profile
+spec:
+  managementState: managed
+  mode: deployment
+  replicas: 1
+  upgradeStrategy: automatic
+  networkPolicy:
+    enabled: true
+  observability:
+    metrics: {}
+  podAnnotations:
+    kubectl.kubernetes.io/default-container: otc-container
+  additionalContainers:
+    - name: debug
+      image: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9bd872f8adc3138f7c3bd8267aa1a8ecb5cd2e7f3385b8434a684cfd52093909
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          trap "exit 0" SIGTERM SIGINT
+          while true; do sleep 10 & wait $!; done
+      volumeMounts:
+      - name: servicecert
+        mountPath: /etc/certs
+        readOnly: true
+      - name: serviceca
+        mountPath: /etc/pki/otc/ca.crt
+        subPath: service-ca.crt
+        readOnly: true
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+            tls:
+              cert_file: /etc/certs/tls.crt
+              key_file: /etc/certs/tls.key
+              ca_file: /etc/pki/otc/ca.crt
+              cipher_suites:
+                - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+                - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+                - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+              max_version: '1.3'
+              min_version: '1.3'
+              reload_interval: 5m
+    exporters:
+      debug:
+        verbosity: detailed
+    processors:
+      batch: {}
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [debug]
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888
+  volumes:
+  - name: serviceca
+    configMap:
+      name: openshift-service-ca.crt
+  - name: servicecert
+    secret:
+      secretName: tls-profile-collector
+  volumeMounts:
+  - name: servicecert
+    mountPath: /etc/certs
+    readOnly: true
+  - name: serviceca
+    mountPath: /etc/pki/otc/ca.crt
+    subPath: service-ca.crt
+    readOnly: true

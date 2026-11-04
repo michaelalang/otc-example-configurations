@@ -1,0 +1,145 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shared-secret
+  namespace: openshift-logging
+stringData:
+  initial: "true"
+---
+# Service Accounts
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: writer-sa-1
+  namespace: openshift-logging
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: writer-sa-2
+  namespace: openshift-logging
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: writer-sa-3
+  namespace: openshift-logging
+---
+# RBAC
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-writer-role
+  namespace: openshift-logging
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: ["shared-secret"]
+  verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: secret-writer-binding
+  namespace: openshift-logging
+subjects:
+- kind: ServiceAccount
+  name: writer-sa-1
+  namespace: openshift-logging
+- kind: ServiceAccount
+  name: writer-sa-2
+  namespace: openshift-logging
+- kind: ServiceAccount
+  name: writer-sa-3
+  namespace: openshift-logging
+roleRef:
+  kind: Role
+  name: secret-writer-role
+  apiGroup: rbac.authorization.k8s.io
+---
+# Deployment 1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: writer-1
+  namespace: openshift-logging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: writer-1
+  template:
+    metadata:
+      labels:
+        app: writer-1
+    spec:
+      serviceAccountName: writer-sa-1
+      containers:
+      - name: writer
+        image: bitnami/kubectl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            kubectl patch secret shared-secret -n openshift-logging --type=merge -p "{\"stringData\":{\"writer1_updated\":\"$(date +%s%N)\"}}" || true
+            sleep 1
+          done
+---
+# Deployment 2
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: writer-2
+  namespace: openshift-logging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: writer-2
+  template:
+    metadata:
+      labels:
+        app: writer-2
+    spec:
+      serviceAccountName: writer-sa-2
+      containers:
+      - name: writer
+        image: bitnami/kubectl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            kubectl patch secret shared-secret -n openshift-logging --type=merge -p "{\"stringData\":{\"writer2_updated\":\"$(date +%s%N)\"}}" || true
+            sleep 1
+          done
+---
+# Deployment 3
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: writer-3
+  namespace: openshift-logging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: writer-3
+  template:
+    metadata:
+      labels:
+        app: writer-3
+    spec:
+      serviceAccountName: writer-sa-3
+      containers:
+      - name: writer
+        image: bitnami/kubectl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            kubectl patch secret shared-secret -n openshift-logging --type=merge -p "{\"stringData\":{\"writer3_updated\":\"$(date +%s%N)\"}}" || true
+            sleep 1
+          done

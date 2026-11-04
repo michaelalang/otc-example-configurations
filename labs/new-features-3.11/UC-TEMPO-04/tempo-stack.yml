@@ -1,0 +1,16 @@
+apiVersion: tempo.grafana.com/v1alpha1
+kind: TempoStack
+metadata:
+  name: grafana-oauth
+  namespace: tempo-grafana-oauth
+spec:
+  storage:
+    secret:
+      name: tempo-storage
+    type: s3
+  storageSize: 1Gi
+  tenants:
+    mode: openshift
+  template:
+    gateway:
+      enabled: true
