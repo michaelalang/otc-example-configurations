@@ -1,0 +1,240 @@
+apiVersion: perses.dev/v1alpha2
+kind: PersesDashboard
+metadata:
+  labels:
+    app.kubernetes.io/name: perses-dashboard
+    app.kubernetes.io/part-of: perses-operator
+  name: crio-log-size-overview
+  namespace: openshift-logging
+spec:
+  config:
+    datasources: {}
+    display:
+      description: Namespace log volume and per-container large message detection
+      name: CRI-O Log Size & Large Messages
+    duration: 1h
+    layouts:
+      - kind: Grid
+        spec:
+          display:
+            collapse:
+              open: true
+            title: Namespace Log Volume
+          items:
+            - content:
+                $ref: '#/spec/panels/namespaceVolumeRate'
+              height: 8
+              width: 14
+              x: 0
+              y: 0
+            - content:
+                $ref: '#/spec/panels/namespaceTotalVolume'
+              height: 8
+              width: 10
+              x: 14
+              y: 0
+            - content:
+                $ref: '#/spec/panels/containerSizeDistribution'
+              height: 8
+              width: 12
+              x: 0
+              y: 8
+            - content:
+                $ref: '#/spec/panels/a22dc245c3054bbdbca500468758128d'
+              height: 8
+              width: 12
+              x: 12
+              y: 8
+      - kind: Grid
+        spec:
+          display:
+            collapse:
+              open: true
+            title: Large Message Detection
+          items:
+            - content:
+                $ref: '#/spec/panels/p99MessageSize'
+              height: 8
+              width: 14
+              x: 0
+              y: 0
+            - content:
+                $ref: '#/spec/panels/oversizedMessages'
+              height: 8
+              width: 10
+              x: 14
+              y: 0
+    links: []
+    panels:
+      a22dc245c3054bbdbca500468758128d:
+        kind: Panel
+        spec:
+          display:
+            name: Namespace Log Message Size Buckets
+          plugin:
+            kind: PieChart
+            spec:
+              calculation: last
+              format:
+                shortValues: true
+                unit: decimal
+              mode: value
+              radius: 50
+              showLabels: true
+              sort: desc
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (k8s_namespace_name, le) (\n  sum_over_time(crio_log_message_size_bucket{k8s_namespace_name=~\"\
+                      .+\"}[5m])\n)\n"
+                    seriesNameFormat: '{{k8s_container_name}} (<= {{le}} B)'
+      containerSizeDistribution:
+        kind: Panel
+        spec:
+          display:
+            name: Container Log Message Size Buckets ($namespace)
+          plugin:
+            kind: PieChart
+            spec:
+              calculation: last
+              format:
+                shortValues: true
+                unit: decimal
+              mode: value
+              radius: 50
+              showLabels: true
+              sort: desc
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (k8s_container_name, le) (\n  sum_over_time(crio_log_message_size_bucket{k8s_namespace_name=\"\
+                      $namespace\"}[5m])\n)\n"
+                    seriesNameFormat: '{{k8s_container_name}} (<= {{le}} B)'
+      namespaceTotalVolume:
+        kind: Panel
+        spec:
+          display:
+            name: Est. Total Log Volume by Namespace (Last 1h)
+          plugin:
+            kind: BarChart
+            spec:
+              calculation: last-number
+              format:
+                unit: bytes
+              sort: desc
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "topk(15,\n  sum by (k8s_namespace_name) (\n    (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      64\"}[1h]) * 64)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      256\"}[1h]) * 256)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      1024\"}[1h]) * 1024)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      4096\"}[1h]) * 4096)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      8192\"}[1h]) * 8192)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      16384\"}[1h]) * 16384)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      65536\"}[1h]) * 65536)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      262144\"}[1h]) * 262144)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      1048576\"}[1h]) * 1048576)\n    or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      +Inf\"}[1h]) * 1048576)\n  )\n)\n"
+                    seriesNameFormat: '{{k8s_namespace_name}}'
+      namespaceVolumeRate:
+        kind: Panel
+        spec:
+          display:
+            name: Est. Log Volume Rate by Namespace (Bytes/sec)
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+              yAxis:
+                format:
+                  unit: bytes/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (k8s_namespace_name) (\n  (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      64\"}[5m]) * 64)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      256\"}[5m]) * 256)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      1024\"}[5m]) * 1024)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      4096\"}[5m]) * 4096)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      8192\"}[5m]) * 8192)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      16384\"}[5m]) * 16384)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      65536\"}[5m]) * 65536)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      262144\"}[5m]) * 262144)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      1048576\"}[5m]) * 1048576)\n  or (sum_over_time(crio_log_message_size_bucket{le=\"\
+                      +Inf\"}[5m]) * 1048576)\n) / 300\n"
+                    seriesNameFormat: '{{k8s_namespace_name}}'
+      oversizedMessages:
+        kind: Panel
+        spec:
+          display:
+            name: Oversized Messages (> 8 KiB) per Container (Last 1h)
+          plugin:
+            kind: BarChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              sort: desc
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "topk(15,\n  sum by (k8s_namespace_name, k8s_pod_name,\
+                      \ k8s_container_name) (\n    sum_over_time(crio_log_message_size_bucket{le=~\"\
+                      16384|65536|262144|1048576|\\\\+Inf\"}[1h])\n  ) > 0\n)\n"
+                    seriesNameFormat: '{{k8s_namespace_name}}/{{k8s_pod_name}} ({{k8s_container_name}})'
+      p99MessageSize:
+        kind: Panel
+        spec:
+          display:
+            name: Top 10 Containers by Log Message Count (5m)
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+              yAxis:
+                format:
+                  unit: decimal
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "topk(10,\n  sum by (k8s_namespace_name, k8s_pod_name,\
+                      \ k8s_container_name) (\n    sum_over_time(crio_log_message_size_bucket[5m])\n\
+                      \  )\n)\n"
+                    seriesNameFormat: '{{k8s_namespace_name}}/{{k8s_pod_name}} ({{k8s_container_name}})'
+    refreshInterval: 0s
+    variables:
+      - kind: ListVariable
+        spec:
+          allowAllValue: false
+          allowMultiple: false
+          display:
+            hidden: false
+            name: Namespace
+          name: namespace
+          plugin:
+            kind: PrometheusLabelValuesVariable
+            spec:
+              labelName: k8s_namespace_name
+              matchers:
+                - crio_log_message_size_bucket

@@ -20,7 +20,7 @@ spec:
       value: 3c122224-747c-4802-b42d-60ebbb405b6b
   config:
     receivers:
-      k8sobjects:
+      k8s_objects:
         objects:
           - name: events
             mode: watch
@@ -49,7 +49,7 @@ spec:
     service:
       pipelines:
         logs/objects:
-          receivers: [k8sobjects]
+          receivers: [k8s_objects]
           processors: [transform/clusterinject]
           exporters: [debug]
         logs/events:

@@ -22,7 +22,7 @@ spec:
         endpoint: http://localhost:14317
         tls:
           insecure: true
-      otlphttp/lokistack/application:
+      otlp_http/lokistack/application:
         auth:
           authenticator: bearertokenauth
         endpoint: https://lokistack-gateway-http.openshift-logging.svc.cluster.local:8080/api/logs/v1/application/otlp # adjust the address to your LokiStack deployment
@@ -273,7 +273,7 @@ spec:
               - set(log.attributes["message"], log.body) where log.attributes["message"]
                 == nil
     receivers:
-      filelog/pipelines:
+      file_log/pipelines:
         exclude:
           - /var/log/pods/*/otel-collector/*.log
           - /var/log/pods/*/otc-container/*.log
@@ -300,7 +300,7 @@ spec:
         auth_type: serviceAccount
         namespaces:
           - ... # adjust the list to match your build namespaces
-      k8sobjects/pipelineruns:
+      k8s_objects/pipelineruns:
         auth_type: serviceAccount
         objects:
           - group: tekton.dev
@@ -312,7 +312,7 @@ spec:
       pipelines:
         logs:
           exporters:
-            - otlphttp/lokistack/application
+            - otlp_http/lokistack/application
             - otlp/splunkhec
           processors:
             - memory_limiter
@@ -323,10 +323,10 @@ spec:
             - transform/tekton_assistant
             - batch
           receivers:
-            - filelog/pipelines
+            - file_log/pipelines
         logs/events:
           exporters:
-            - otlphttp/lokistack/application
+            - otlp_http/lokistack/application
             - otlp/splunkhec
           processors:
             - memory_limiter
@@ -342,7 +342,7 @@ spec:
         logs/pipelineruns:
           exporters:
             - otlp/splunkhec
-            - otlphttp/lokistack/application
+            - otlp_http/lokistack/application
           processors:
             - memory_limiter
             - transform/pipelinerun_status
@@ -352,7 +352,7 @@ spec:
             - transform/tekton_assistant
             - batch
           receivers:
-            - k8sobjects/pipelineruns
+            - k8s_objects/pipelineruns
       telemetry:
         metrics:
           readers:

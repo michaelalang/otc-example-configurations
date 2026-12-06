@@ -6,7 +6,7 @@ metadata:
 spec:
   config:
     exporters:
-      otlphttp/splunk_hec:
+      otlp_http/splunk_hec:
         encoding: json
         headers:
           Authorization: Splunk 11111111-2222-3333-4444-555555555555
@@ -25,7 +25,7 @@ spec:
       pipelines:
         logs:
           exporters:
-            - otlphttp/splunk_hec
+            - otlp_http/splunk_hec
           receivers:
             - otlp
       telemetry:

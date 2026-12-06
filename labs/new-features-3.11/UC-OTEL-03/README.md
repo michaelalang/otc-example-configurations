@@ -4,13 +4,13 @@
 
 One sentence stating what the participant validates and which RHBOT / Tempo / COO capability is exercised.
 
-Collect Kubernetes Events (watch) and Pods (pull) as logs via GA k8sobjects receiver.
+Collect Kubernetes Events (watch) and Pods (pull) as logs via GA k8s_objects receiver.
 
 ## Feature
 
 Names the specific component, processor, receiver, exporter, operator feature gate, or CR field introduced or promoted to GA in the 3.11 enablement scope.
 
-GA `k8sobjects` and `k8s_events` receivers with cluster RBAC for API watch/list.
+GA `k8s_objects` and `k8s_events` receivers with cluster RBAC for API watch/list.
 
 ## Problem
 

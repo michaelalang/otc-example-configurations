@@ -23,7 +23,7 @@ spec:
               - set(log.attributes["openshift_log_type"], "objects")
               - set(log.attributes["log_type"], "objects")
     receivers:
-      k8sobjects:
+      k8s_objects:
         objects:
           - field_selector: status.phase=Running
             mode: pull
@@ -40,7 +40,7 @@ spec:
           processors:
             - transform/clusterinject
           receivers:
-            - k8sobjects
+            - k8s_objects
       telemetry:
         metrics:
           readers:

@@ -1,0 +1,51 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: webhook
+spec:
+  config:
+    exporters:
+      debug:
+        verbosity: detailed
+    processors:
+      log_dedup:
+        include_fields:
+          - attributes.header\.X-Client-Ip
+          - attributes.header\.User-Agent
+        interval: 10s
+    receivers:
+      webhook_event:
+        endpoint: 0.0.0.0:8080
+        header_attribute_regex: .*
+        path: /otc/webhooks
+        required_header:
+          key: Authorization
+          value: Bearer ac20c43f-e0ae-40e0-a551-09dd5e736faa
+    service:
+      pipelines:
+        logs/webhook:
+          exporters:
+            - debug
+          processors:
+            - log_dedup
+          receivers:
+            - webhook_event
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888
+  configVersions: 3
+  image: docker.io/otel/opentelemetry-collector-contrib:0.161.0
+  managementState: managed
+  mode: deployment
+  networkPolicy:
+    enabled: true
+  ports:
+    - name: webhook
+      port: 8080
+      protocol: TCP
+  replicas: 1

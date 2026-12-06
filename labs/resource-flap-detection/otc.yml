@@ -38,7 +38,7 @@ spec:
 
   config:
     receivers:
-      filelog/audit:
+      file_log/audit:
         include:
           - /host/var/log/openshift-apiserver/audit.log
           - /host/var/log/kube-apiserver/audit.log
@@ -106,7 +106,7 @@ spec:
       pipelines:
         logs:
           receivers: 
-            - filelog/audit
+            - file_log/audit
           processors: 
             - transform/audit_parser
             - filter/audit_interest

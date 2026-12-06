@@ -24,7 +24,7 @@ One sentence stating what the participant validates and which RHBOT / Tempo / CO
 
 ### Feature
 
-Names the specific component, processor, receiver, exporter, operator feature gate, or CR field introduced or promoted to GA in the 3.11 enablement scope. Tie the feature to the OpenTelemetry Collector or Tempo Operator version delivered with RHBOT 3.11 where applicable.
+Names the specific component, processor, receiver, exporter, operator feature gate, or CR field introduced or promoted to GA in the 3.11 or 3.12 enablement scope. Tie the feature to the OpenTelemetry Collector or Tempo Operator version delivered with RHBOT where applicable. Use semantic-convention component type names (`otlp_http`, `file_log`, `k8s_objects`, not `otlphttp` / `filelog` / `k8sobjects`).
 
 ### Problem
 

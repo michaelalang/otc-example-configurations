@@ -1,10 +1,40 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: mtls-ca
+  namespace: otccerts
+spec:
+  commonName: otc-mtls-ca
+  isCA: true
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: selfsigned-issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: mtls-ca
+  duration: 8760h
+  renewBefore: 720h
+  usages:
+    - cert sign
+    - crl sign
+  subject:
+    countries:
+      - US
+    organizationalUnits:
+      - Example Lab
+    organizations:
+      - Example
+      - OTC
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: otc-server
   namespace: otccerts
 spec:
-  commonName: otc-server.apps.example.com
+  commonName: otel-server-collector.otccerts.svc.cluster.local
   dnsNames:
     - otc-server.apps.example.com
     - otel-server-collector.otccerts.svc.cluster.local
@@ -23,6 +53,10 @@ spec:
       reflector.v1.k8s.emberstack.com/reflection-allowed: 'true'
   duration: 60m
   renewBefore: 55m
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
   subject:
     countries:
       - US
@@ -38,11 +72,11 @@ metadata:
   name: otc-client
   namespace: otccerts
 spec:
-  commonName: otc-client.apps.example.com
+  commonName: otc-client
   dnsNames:
     - otc-client.apps.example.com
-    - otel-client.otccerts.svc.cluster.local
-    - otel-client.otccerts
+    - otel-client-collector.otccerts.svc.cluster.local
+    - otel-client-collector.otccerts.svc
   isCA: false
   issuerRef:
     group: cert-manager.io
@@ -57,6 +91,10 @@ spec:
       reflector.v1.k8s.emberstack.com/reflection-allowed: 'true'
   duration: 60m
   renewBefore: 55m
+  usages:
+    - digital signature
+    - key encipherment
+    - client auth
   subject:
     countries:
       - US

@@ -17,9 +17,6 @@ spec:
         - mountPath: /etc/certs/client
           name: client-certs
           readOnly: true
-        - mountPath: /etc/certs/server
-          name: server-certs
-          readOnly: true
   config:
     exporters:
       otlp:
@@ -31,7 +28,7 @@ spec:
           key_file: /etc/certs/client/tls.key
           max_version: '1.3'
           min_version: '1.3'
-      otlphttp:
+      otlp_http:
         endpoint: https://otel-server-collector.otccerts.svc.cluster.local:4318
         tls:
           ca_file: /etc/certs/client/ca.crt
@@ -41,7 +38,7 @@ spec:
           max_version: '1.3'
           min_version: '1.3'
     receivers:
-      filelog:
+      file_log:
         include:
           - /tmp/debug
     service:
@@ -49,9 +46,9 @@ spec:
         logs:
           exporters:
             - otlp
-            - otlphttp
+            - otlp_http
           receivers:
-            - filelog
+            - file_log
       telemetry:
         metrics:
           readers:
@@ -90,9 +87,6 @@ spec:
     - mountPath: /etc/certs/client
       name: client-certs
       readOnly: true
-    - mountPath: /etc/certs/server
-      name: server-certs
-      readOnly: true
     - mountPath: /tmp
       name: tmp
   volumes:
@@ -109,16 +103,5 @@ spec:
           - key: tls.key
             path: tls.key
         secretName: otc-client-certificate
-    - name: server-certs
-      secret:
-        defaultMode: 256
-        items:
-          - key: ca.crt
-            path: ca.crt
-          - key: tls.crt
-            path: tls.crt
-          - key: tls.key
-            path: tls.key
-        secretName: otc-server-certificate
   podAnnotations:
     kubectl.kubernetes.io/default-container: otc-container

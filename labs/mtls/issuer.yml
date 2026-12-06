@@ -1,7 +1,17 @@
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: mtls-issuer
+  name: selfsigned-issuer
   namespace: otccerts
 spec:
   selfSigned: {}
+---
+# Becomes Ready after Certificate/mtls-ca writes Secret/mtls-ca.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: mtls-issuer
+  namespace: otccerts
+spec:
+  ca:
+    secretName: mtls-ca

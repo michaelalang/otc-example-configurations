@@ -6,7 +6,7 @@ Deploy RHBOT with three `headers_setter` extensions that map client metadata `te
 
 ## Feature
 
-Contrib [`headers_setter`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/headerssetterextension) extension with `from_context: tenant_id` → `X-Scope-OrgID`, `additional_auth: bearertokenauth`, and three named instances (`headers_setter/tenant1`, `headers_setter/tenant2`, `headers_setter/tenant3`) wired to `otlphttp` exporters.
+Contrib [`headers_setter`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/headerssetterextension) extension with `from_context: tenant_id` → `X-Scope-OrgID`, `additional_auth: bearertokenauth`, and three named instances (`headers_setter/tenant1`, `headers_setter/tenant2`, `headers_setter/tenant3`) wired to `otlp_http` exporters.
 
 ## Problem
 
@@ -91,7 +91,7 @@ oc -n otc-headers-setter logs deploy/headers-setter-collector --tail=100 | grep 
 ### Expected outcomes
 
 - `headers_setter/tenant1`, `/tenant2`, `/tenant3` each declare `additional_auth: bearertokenauth` and map `from_context: tenant_id` to `X-Scope-OrgID`
-- `otlphttp/tenant1`, `/tenant2`, `/tenant3` exporters use the matching `headers_setter/tenantN` as `auth.authenticator`
+- `otlp_http/tenant1`, `/tenant2`, `/tenant3` exporters use the matching `headers_setter/tenantN` as `auth.authenticator`
 - OTLP receiver has `include_metadata: true`; batch processor preserves `metadata_keys: [tenant_id]`
 - telemetrygen sends both `--otlp-attributes tenant_id=…` (routing) and `--otlp-header tenant_id=…` (header source)
 - Each tenant's signals appear only on the matching tenant backend collector

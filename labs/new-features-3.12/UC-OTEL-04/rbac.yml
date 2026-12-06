@@ -1,0 +1,27 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: system:openshift:scc:otel-clusterlogs-collector-scc
+rules:
+  - apiGroups:
+      - security.openshift.io
+    resourceNames:
+      - otel-clusterlogs-collector-scc
+    resources:
+      - securitycontextconstraints
+    verbs:
+      - use
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: system:openshift:scc:otel-clusterlogs-collector-scc
+  namespace: openshift-logging
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:otel-clusterlogs-collector-scc
+subjects:
+- kind: ServiceAccount
+  name: clfotlp
+  namespace: openshift-logging

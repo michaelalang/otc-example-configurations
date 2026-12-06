@@ -4,13 +4,13 @@
 
 One sentence stating what the participant validates and which RHBOT / Tempo / COO capability is exercised.
 
-Push host metrics from RHBOT collector to Prometheus via GA prometheusremotewrite exporter.
+Push host metrics from RHBOT collector to Prometheus via GA prometheus_remote_write exporter.
 
 ## Feature
 
 Names the specific component, processor, receiver, exporter, operator feature gate, or CR field introduced or promoted to GA in the 3.11 enablement scope.
 
-GA `prometheusremotewrite` exporter with `hostmetrics` receiver.
+GA `prometheus_remote_write` exporter with `host_metrics` receiver.
 
 ## Problem
 
@@ -61,7 +61,7 @@ oc -n otc-prom-remote-write wait --for=condition=Available deployment/prom-remot
 ```bash
 sleep 20
 oc -n otc-prom-remote-write exec deploy/prometheus -- wget -qO- 'http://localhost:9090/api/v1/query?query=up' | grep success
-oc -n otc-prom-remote-write logs deploy/prom-remote-write-collector | grep prometheusremotewrite
+oc -n otc-prom-remote-write logs deploy/prom-remote-write-collector | grep prometheus_remote_write
 ```
 
 

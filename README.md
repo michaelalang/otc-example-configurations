@@ -1,6 +1,6 @@
-# Use cases and exercises — RHBOT 3.11
+# Use cases and exercises — RHBOT 3.11 and 3.12
 
-Hackathon index for **Red Hat Build of OpenTelemetry (RHBOT) 3.11** hands-on exercises.
+Hackathon index for **Red Hat Build of OpenTelemetry (RHBOT) 3.11 and 3.12** hands-on exercises.
 
 **RHBOT** = Red Hat Build of OpenTelemetry.
 
@@ -9,6 +9,7 @@ Each exercise is documented in its lab directory `README.md` (see [docs/EXERCISE
 **Reference material:**
 
 - [labs/README.md](labs/README.md) — Kustomize lab tree and deploy commands
+- [labs/new-features-3.12/README.md](labs/new-features-3.12/README.md) — 3.12 enablement (`UC-OTEL-01` … `UC-OTEL-04`)
 - [OpenShift New Feature Enablement Presentation - Distributed Tracing 3.11.odp](OpenShift%20New%20Feature%20Enablement%20Presentation%20-%20Distributed%20Tracing%203.11.odp)
 - [templates/RESULTS_TEMPLATE.md](templates/RESULTS_TEMPLATE.md) — team submission template
 
@@ -22,6 +23,17 @@ oc create -k labs/ottl
 ```
 
 ## Index
+
+### New features 3.12
+
+| ID | Title | Exercise path |
+|----|-------|-----------------|
+| UC-OTEL-01 | Syslog receiver with RFC 3164/5424 and log deduplication | [`labs/new-features-3.12/UC-OTEL-01`](labs/new-features-3.12/UC-OTEL-01/README.md) |
+| UC-OTEL-02 | Webhook event receiver | [`labs/new-features-3.12/UC-OTEL-02`](labs/new-features-3.12/UC-OTEL-02/README.md) |
+| UC-OTEL-03 | Web access log normalization | [`labs/new-features-3.12/UC-OTEL-03`](labs/new-features-3.12/UC-OTEL-03/README.md) |
+| UC-OTEL-04 | CRI-O log message size metrics | [`labs/new-features-3.12/UC-OTEL-04`](labs/new-features-3.12/UC-OTEL-04/README.md) |
+
+### New features 3.11
 
 | ID | Title | Exercise path |
 |----|-------|-----------------|
@@ -41,6 +53,11 @@ oc create -k labs/ottl
 | UC-TEMPO-05 | Tempo MCP server | [`labs/new-features-3.11/UC-TEMPO-05`](labs/new-features-3.11/UC-TEMPO-05/README.md) |
 | UC-COO-01 | ObservabilityInstaller end-to-end tracing | [`labs/new-features-3.11/UC-COO-01`](labs/new-features-3.11/UC-COO-01/README.md) |
 | UC-COO-02 | AI Trace Summary | [`labs/new-features-3.11/UC-COO-02`](labs/new-features-3.11/UC-COO-02/README.md) |
+
+### Labs
+
+| ID | Title | Exercise path |
+|----|-------|-----------------|
 | LAB-L1 | OTTL attribute injection | [`labs/ottl`](labs/ottl/README.md) |
 | LAB-L2 | Multi-tenant routing | [`labs/routing`](labs/routing/README.md) |
 | LAB-L3 | Probabilistic volume reduction | [`labs/reduce_volume`](labs/reduce_volume/README.md) |

@@ -115,19 +115,19 @@ spec:
     exporters:
       debug:
         verbosity: detailed
-      otlphttp/tenant1:
+      otlp_http/tenant1:
         endpoint: http://tenant1-collector.otc-headers-setter.svc:4318
         tls:
           insecure: true
         auth:
           authenticator: headers_setter/tenant1
-      otlphttp/tenant2:
+      otlp_http/tenant2:
         endpoint: http://tenant2-collector.otc-headers-setter.svc:4318
         tls:
           insecure: true
         auth:
           authenticator: headers_setter/tenant2
-      otlphttp/tenant3:
+      otlp_http/tenant3:
         endpoint: http://tenant3-collector.otc-headers-setter.svc:4318
         tls:
           insecure: true
@@ -148,13 +148,13 @@ spec:
           exporters: [routing/traces]
         traces/tenant1:
           receivers: [routing/traces]
-          exporters: [otlphttp/tenant1]
+          exporters: [otlp_http/tenant1]
         traces/tenant2:
           receivers: [routing/traces]
-          exporters: [otlphttp/tenant2]
+          exporters: [otlp_http/tenant2]
         traces/tenant3:
           receivers: [routing/traces]
-          exporters: [otlphttp/tenant3]
+          exporters: [otlp_http/tenant3]
         traces/local:
           receivers: [routing/traces]
           exporters: [debug]
@@ -164,13 +164,13 @@ spec:
           exporters: [routing/logs]
         logs/tenant1:
           receivers: [routing/logs]
-          exporters: [otlphttp/tenant1]
+          exporters: [otlp_http/tenant1]
         logs/tenant2:
           receivers: [routing/logs]
-          exporters: [otlphttp/tenant2]
+          exporters: [otlp_http/tenant2]
         logs/tenant3:
           receivers: [routing/logs]
-          exporters: [otlphttp/tenant3]
+          exporters: [otlp_http/tenant3]
         logs/local:
           receivers: [routing/logs]
           exporters: [debug]
@@ -180,13 +180,13 @@ spec:
           exporters: [routing/metrics]
         metrics/tenant1:
           receivers: [routing/metrics]
-          exporters: [otlphttp/tenant1]
+          exporters: [otlp_http/tenant1]
         metrics/tenant2:
           receivers: [routing/metrics]
-          exporters: [otlphttp/tenant2]
+          exporters: [otlp_http/tenant2]
         metrics/tenant3:
           receivers: [routing/metrics]
-          exporters: [otlphttp/tenant3]
+          exporters: [otlp_http/tenant3]
         metrics/local:
           receivers: [routing/metrics]
           exporters: [debug]

@@ -93,5 +93,5 @@ _None beyond cluster defaults._
 
 Cross-links to labs that extend or overlap the same capability.
 
-_None._
+- [UC-OTEL-01 (3.12)](../new-features-3.12/UC-OTEL-01/README.md) — syslog ingest with `log_dedup`
 

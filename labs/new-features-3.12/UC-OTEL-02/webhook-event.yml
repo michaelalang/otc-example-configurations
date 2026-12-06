@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: webhook-event
+  namespace: otc-webhook
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: curl
+          image: registry.access.redhat.com/ubi9/ubi:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              curl -sS -X POST http://webhook-collector:8080/otc/webhooks \
+                -H "Authorization: Bearer ac20c43f-e0ae-40e0-a551-09dd5e736faa" \
+                -H "Content-Type: application/json" \
+                -d '{"event":"user.login","user":"alice"}'

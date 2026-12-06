@@ -1,0 +1,161 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: syslog
+spec:
+  config:
+    connectors:
+      routing/logs:
+        table:
+          - condition: true == true
+            context: log
+            pipelines:
+              - logs/dedup
+    exporters:
+      debug:
+        verbosity: detailed
+    processors:
+      log_dedup:
+        include_fields:
+          - attributes.priority
+          - attributes.facility
+          - attributes.hostname
+          - attributes.appname
+          - attributes.message
+        interval: 3s
+      transform/rfc3164:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - set(log.attributes["log.formatting"], "rfc3164")
+      transform/rfc5424:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - set(log.attributes["log.formatting"], "rfc5424")
+      transform/rfc5424/counting:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - set(log.attributes["log.formatting"], "rfc5424-counting")
+      transform/standardize_body:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - set(log.cache["pri"], "-")
+              - set(log.cache["pri"], log.attributes["priority"]) where log.attributes["priority"]
+                != nil
+              - set(log.cache["host"], "-")
+              - set(log.cache["host"], log.attributes["hostname"]) where log.attributes["hostname"]
+                != nil
+              - set(log.cache["app"], "-")
+              - set(log.cache["app"], log.attributes["appname"]) where log.attributes["appname"]
+                != nil
+              - set(log.cache["msg"], log.body)
+              - set(log.cache["msg"], log.attributes["message"]) where log.attributes["message"]
+                != nil
+              - 'set(log.body, Concat(["<", log.cache["pri"], "> ", log.cache["host"],
+                " ", log.cache["app"], ": ", log.cache["msg"]], ""))'
+    receivers:
+      syslog/local/rfc3164:
+        location: UTC
+        protocol: rfc3164
+        tcp:
+          listen_address: 0.0.0.0:54528
+      syslog/local/rfc5424:
+        protocol: rfc5424
+        tcp:
+          listen_address: 0.0.0.0:54527
+      syslog/rfc5424:
+        enable_octet_counting: true
+        protocol: rfc5424
+        tcp:
+          listen_address: 0.0.0.0:54526
+    service:
+      pipelines:
+        logs:
+          exporters:
+            - routing/logs
+          processors:
+            - transform/rfc5424/counting
+          receivers:
+            - syslog/rfc5424
+        logs/dedup:
+          exporters:
+            - debug
+          processors:
+            - transform/standardize_body
+            - log_dedup
+          receivers:
+            - routing/logs
+        logs/syslog/rfc3164:
+          exporters:
+            - routing/logs
+          processors:
+            - transform/rfc3164
+          receivers:
+            - syslog/local/rfc3164
+        logs/syslog/rfc5424:
+          exporters:
+            - routing/logs
+          processors:
+            - transform/rfc5424
+          receivers:
+            - syslog/local/rfc5424
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    host: 0.0.0.0
+                    port: 8888
+  configVersions: 3
+  daemonSetUpdateStrategy: {}
+  deploymentUpdateStrategy: {}
+  httpRoute:
+    enabled: false
+    gateway: ''
+  image: docker.io/otel/opentelemetry-collector-contrib:0.161.0
+  ingress:
+    route: {}
+  ipFamilyPolicy: SingleStack
+  managementState: managed
+  mode: deployment
+  ports:
+    - name: syslog-5424c
+      port: 54526
+      protocol: TCP
+    - name: syslog-5424
+      port: 54527
+      protocol: TCP
+    - name: syslog-3164
+      port: 54528
+      protocol: TCP
+  networkPolicy:
+    enabled: true
+  observability:
+    metrics: {}
+  podDnsConfig: {}
+  replicas: 1
+  resources: {}
+  targetAllocator:
+    allocationStrategy: consistent-hashing
+    collectorNotReadyGracePeriod: 30s
+    collectorTargetReloadInterval: 30s
+    filterStrategy: relabel-config
+    observability:
+      metrics: {}
+    prometheusCR:
+      evaluationInterval: 30s
+      podMonitorNamespaceSelector: {}
+      probeNamespaceSelector: {}
+      scrapeConfigNamespaceSelector: {}
+      scrapeInterval: 30s
+      serviceMonitorNamespaceSelector: {}
+    resources: {}
+  upgradeStrategy: automatic

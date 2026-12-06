@@ -16,7 +16,7 @@ spec:
     kubectl.kubernetes.io/default-container: otc-container
   config:
     receivers:
-      hostmetrics:
+      host_metrics:
         collection_interval: 10s
         scrapers:
           cpu: {}
@@ -24,7 +24,7 @@ spec:
     exporters:
       debug:
         verbosity: basic
-      prometheusremotewrite:
+      prometheus_remote_write:
         endpoint: http://prometheus.otc-prom-remote-write.svc:9090/api/v1/write
         tls:
           insecure: true
@@ -33,9 +33,9 @@ spec:
     service:
       pipelines:
         metrics:
-          receivers: [hostmetrics]
+          receivers: [host_metrics]
           processors: [batch]
-          exporters: [prometheusremotewrite, debug]
+          exporters: [prometheus_remote_write, debug]
       telemetry:
         metrics:
           readers:

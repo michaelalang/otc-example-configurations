@@ -4,13 +4,13 @@
 
 One sentence stating what the participant validates and which RHBOT / Tempo / COO capability is exercised.
 
-Poll Running pods and export object JSON as logs via k8sobjects receiver.
+Poll Running pods and export object JSON as logs via k8s_objects receiver.
 
 ## Feature
 
 Names the specific component, processor, receiver, exporter, operator feature gate, or CR field introduced or promoted to GA in the 3.11 enablement scope.
 
-k8sobjects receiver with transform processor for cluster metadata.
+`k8s_objects` receiver with transform processor for cluster metadata.
 
 ## Problem
 

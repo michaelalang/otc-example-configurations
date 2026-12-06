@@ -124,5 +124,5 @@ oc delete -k labs/new-features-3.11/UC-OTEL-07
 
 ## Related exercises
 
-- [UC-OTEL-03](../UC-OTEL-03/README.md) — GA k8sobjects / k8s_events without leader election
+- [UC-OTEL-03](../UC-OTEL-03/README.md) — GA k8s_objects / k8s_events without leader election
 - [LAB-L16](../../k8sevents/README.md) — k8s_events receiver basics

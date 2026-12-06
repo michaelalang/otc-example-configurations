@@ -16,7 +16,7 @@ count connector + prometheus exporter loopback; OTLP HTTP to Prometheus when con
 
 Describes the customer or operational pain without the feature: cost, compliance risk, data loss, manual toil, or missing observability.
 
-Delta temporality metrics from connectors fail standard prometheusremotewrite without conversion.
+Delta temporality metrics from connectors fail standard prometheus_remote_write without conversion.
 
 ## Use case
 
