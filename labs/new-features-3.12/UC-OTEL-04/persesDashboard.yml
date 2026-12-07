@@ -88,7 +88,7 @@ spec:
                 plugin:
                   kind: PrometheusTimeSeriesQuery
                   spec:
-                    query: "sum by (k8s_namespace_name, le) (\n  sum_over_time(crio_log_message_size_bucket{k8s_namespace_name=~\"\
+                    query: "sum by (le) (\n  sum_over_time(crio_log_message_size_bucket{k8s_namespace_name=~\"\
                       .+\"}[5m])\n)\n"
                     seriesNameFormat: '{{k8s_container_name}} (<= {{le}} B)'
       containerSizeDistribution:
