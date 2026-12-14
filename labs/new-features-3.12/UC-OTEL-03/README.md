@@ -69,6 +69,8 @@ Both apps enable HTTP basic auth (user `test` in the htpasswd ConfigMaps). Unaut
 
 ```bash
 oc -n normalization logs daemonset/otel-collector --tail=200 | grep -E 'http.request.method|url.path|client.address|openshift.log.type'
+
+oc -n normalization logs daemonset/otel-collector --tail=200 | grep -E 'Body:'
 ```
 
 Optional LokiStack check (when the gateway is installed):

@@ -10,5 +10,4 @@ resources:
 - prometheus-service.yml
 - prometheus.yml
 - crio-log-size.yml
-- persesDatasource.yml
-- persesDashboard.yml
+- ui-plugin.yml

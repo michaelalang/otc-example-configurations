@@ -120,7 +120,6 @@ spec:
   httpRoute:
     enabled: false
     gateway: ''
-  image: docker.io/otel/opentelemetry-collector-contrib:0.161.0
   ingress:
     route: {}
   ipFamilyPolicy: SingleStack
