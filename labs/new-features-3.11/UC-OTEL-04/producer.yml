@@ -1,20 +1,25 @@
 apiVersion: v1
 data:
   producer.py: "#!/opt/app-root/bin/python\nfrom faker import Faker\nimport json,\
-    \ time, os\nfrom kafka import KafkaProducer\nfactory = Faker()\nproducer = KafkaProducer(bootstrap_servers='127.0.0.1:9092')\n\
-    for _ in range(int(os.environ.get(\"COUNT\", 1))):\n    producer.send('otlp_logs',\
-    \ json.dumps({\"message\":factory.paragraph(), \n                            \
-    \               \"host\": \"oteltest\", \n                                   \
-    \        \"facility\": \"user\", \n                                          \
-    \ \"hostname\": \"oteltest\", \n                                           \"\
-    application\": \"otel-testing\", \n                                          \
-    \ \"service_name\": \"otel\", \n                                           \"\
-    service_namespace\": \"otel-test\", \n                                       \
-    \    \"timestamp\": time.time(), \n                                          \
-    \ \"level\": \"INFO\", \n                                           \"pid\": os.getpid(),\
-    \ \n                                           \"application\": __name__}).encode('utf8'))\n\
-    producer.flush()"
-immutable: false
+    \ time, os\nfrom kafka import KafkaProducer\n\nfactory = Faker()\ncount = int(os.environ.get(\"\
+    COUNT\", 1))\nts = int(os.environ.get(\"TS\", 2))\n\nwhile True:\n    try:\n \
+    \       producer = KafkaProducer(\n            bootstrap_servers='127.0.0.1:9092',\n\
+    \            max_block_ms=10000,\n            retries=5\n        )\n        while\
+    \ True:\n            for _ in range(count):\n                future = producer.send(\n\
+    \                    'otlp_logs',\n                    json.dumps({\n        \
+    \                \"message\": factory.paragraph(),\n                        \"\
+    host\": \"oteltest\",\n                        \"facility\": \"user\",\n     \
+    \                   \"hostname\": \"oteltest\",\n                        \"application\"\
+    : __name__,\n                        \"service_name\": \"otel\",\n           \
+    \             \"service_namespace\": \"otel-test\",\n                        \"\
+    timestamp\": time.time(),\n                        \"level\": \"INFO\",\n    \
+    \                    \"pid\": os.getpid()\n                    }).encode('utf8')\n\
+    \                )\n                future.get(timeout=10)\n            producer.flush()\n\
+    \            print(f\"Successfully produced {count} messages to otlp_logs\", flush=True)\n\
+    \            if ts <= 0:\n                break\n            time.sleep(ts)\n\
+    \        break\n    except Exception as e:\n        print(f\"Waiting for Kafka/topic\
+    \ readiness: {e}\", flush=True)\n        time.sleep(2)\n\n# Keep sidecar container\
+    \ alive when TS <= 0\nwhile True:\n    time.sleep(3600)\n"
 kind: ConfigMap
 metadata:
   name: producer

@@ -22,36 +22,44 @@ spec:
   template:
     metadata:
       annotations:
-        sidecar.opentelemetry.io/inject: "kafka-receiver"
-      creationTimestamp: null
+        sidecar.opentelemetry.io/inject: kafka-receiver
       labels:
         app: kafka
     spec:
       containers:
-        - name: broker
+        - command:
+            - /bin/sh
+            - -c
+            - "(\n  until /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092\
+              \ --create --if-not-exists --topic otlp_logs --partitions 1 --replication-factor\
+              \ 1 >/dev/null 2>&1; do\n    sleep 2\n  done\n  /opt/kafka/bin/kafka-topics.sh\
+              \ --bootstrap-server 127.0.0.1:9092 --create --if-not-exists --topic\
+              \ otlp_logs2 --partitions 1 --replication-factor 1 >/dev/null 2>&1\n\
+              \  echo \"Created topics otlp_logs and otlp_logs2\"\n) &\nexec /etc/kafka/docker/run\n"
+          env:
+            - name: KAFKA_PROCESS_ROLES
+              value: broker,controller
+            - name: KAFKA_NODE_ID
+              value: '1'
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: 1@127.0.0.1:9093
+            - name: KAFKA_LISTENERS
+              value: PLAINTEXT://:9092,CONTROLLER://:9093
+            - name: KAFKA_INTER_BROKER_LISTENER_NAME
+              value: PLAINTEXT
+            - name: KAFKA_CONTROLLER_LISTENER_NAMES
+              value: CONTROLLER
+            - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+              value: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: '1'
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: '1'
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: '1'
           image: docker.io/apache/kafka:latest
           imagePullPolicy: IfNotPresent
-          env:
-          - name: KAFKA_PROCESS_ROLES
-            value: "broker,controller"
-          - name: KAFKA_NODE_ID
-            value: "1"
-          - name: KAFKA_CONTROLLER_QUORUM_VOTERS
-            value: "1@127.0.0.1:9093"
-          - name: KAFKA_LISTENERS
-            value: "PLAINTEXT://:9092,CONTROLLER://:9093"
-          - name: KAFKA_INTER_BROKER_LISTENER_NAME
-            value: "PLAINTEXT"
-          - name: KAFKA_CONTROLLER_LISTENER_NAMES
-            value: "CONTROLLER"
-          - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
-            value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
-          - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
-            value: "1"
-          - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
-            value: "1"
-          - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
-            value: "1"
+          name: broker
           ports:
             - containerPort: 9092
               protocol: TCP
@@ -65,36 +73,66 @@ spec:
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
           volumeMounts:
-            - name: kafka
-              mountPath: /opt/kafka/config
-            - name: kafkalogs
-              mountPath: /opt/kafka/logs
-        - name: consumer
-          args:
-            - trap "exit 0" SIGTERM SIGINT; /opt/app-root/bin/pip install faker kafka-python ; while true; do sleep 10 & wait $!; done
+            - mountPath: /opt/kafka/config
+              name: kafka
+            - mountPath: /opt/kafka/logs
+              name: kafkalogs
+        - args:
+            - 'trap ''kill $PID 2>/dev/null; exit 0'' SIGTERM SIGINT
+
+              /opt/app-root/bin/pip install --no-cache-dir faker kafka-python
+
+              /opt/app-root/bin/python -u /opt/app-root/src/consumer.py &
+
+              PID=$!
+
+              wait $PID
+
+              '
           command:
             - /bin/sh
             - -c
           image: registry.redhat.io/ubi9/python-312@sha256:bf14f21e4e45e6c6dfe0d498090546e5e06923462a0ba5bc29e32640aeaedf36
           imagePullPolicy: IfNotPresent
+          name: consumer
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
           volumeMounts:
-            - name: consumer
-              mountPath: /opt/app-root/src/consumer.py
+            - mountPath: /opt/app-root/src/consumer.py
+              name: consumer
               subPath: consumer.py
-        - name: producer
-          args:
-            - trap "exit 0" SIGTERM SIGINT; /opt/app-root/bin/pip install faker kafka-python ; while true; do sleep 10 & wait $!; done
+        - args:
+            - 'trap ''kill $PID 2>/dev/null; exit 0'' SIGTERM SIGINT
+
+              /opt/app-root/bin/pip install --no-cache-dir faker kafka-python
+
+              /opt/app-root/bin/python -u /opt/app-root/src/producer.py &
+
+              PID=$!
+
+              wait $PID
+
+              '
           command:
             - /bin/sh
             - -c
+          env:
+            - name: TS
+              value: '2'
+            - name: COUNT
+              value: '100'
           image: registry.redhat.io/ubi9/python-312@sha256:bf14f21e4e45e6c6dfe0d498090546e5e06923462a0ba5bc29e32640aeaedf36
           imagePullPolicy: IfNotPresent
+          name: producer
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
           volumeMounts:
-            - name: producer
-              mountPath: /opt/app-root/src/producer.py
+            - mountPath: /opt/app-root/src/producer.py
+              name: producer
               subPath: producer.py
       dnsPolicy: ClusterFirst
-      nodeSelector:
       restartPolicy: Always
       schedulerName: default-scheduler
       securityContext: {}
@@ -110,8 +148,7 @@ spec:
             name: producer
             optional: true
           name: producer
-        - name: kafka
-          emptyDir: {}
-        - name: kafkalogs
-          emptyDir: {}
-
+        - emptyDir: {}
+          name: kafka
+        - emptyDir: {}
+          name: kafkalogs
