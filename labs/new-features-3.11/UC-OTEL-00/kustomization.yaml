@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - namespace.yml
   - otc.yml
+  - ciphers-test-cm.yml
 
 namespace: otc-tls-profile

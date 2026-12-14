@@ -53,7 +53,17 @@ Run all commands from the repository root (`hackaton-rhbot/`).
 
 ```bash
 oc create -k labs/new-features-3.11/UC-OTEL-00
+oc -n otc-tls-profile annotate service/tls-profile-collector service.beta.openshift.io/serving-cert-secret-name=tls-profile-collector
 oc -n otc-tls-profile wait --for=condition=Available deployment/tls-profile-collector --timeout=300s
+```
+
+Manual annotation of the service is necessary until [TRACING-6716](https://redhat.atlassian.net/browse/TRACING-6716) is released.
+
+### Cluster profile change
+
+Set the Cluster profile to `Modern` **NOTE** will reconcile the cluster and node reboots are expected
+```
+oc patch apiserver cluster --type merge -p '{"spec":{"tlsSecurityProfile":{"type":"Modern","modern":{}}}}' 
 ```
 
 ### Verification
@@ -64,6 +74,13 @@ oc logs -n openshift-opentelemetry-operator deployment/opentelemetry-operator-co
 oc -n otc-tls-profile get opentelemetrycollector tls-profile -o yaml | grep -E 'min_version|cipher_suites|tls:'
 ```
 
+
+### Client Verification
+
+```bash
+oc -n otc-tls-profile exec -ti deploy/tls-profile-collector -c debug -- /bin/bash
+ciphers-test.sh
+```
 
 ## Acceptance criteria
 

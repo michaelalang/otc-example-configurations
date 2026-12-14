@@ -2,62 +2,56 @@ apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
 metadata:
   name: tls-profile
-  namespace: otc-tls-profile
 spec:
-  managementState: managed
-  mode: deployment
-  replicas: 1
-  upgradeStrategy: automatic
-  networkPolicy:
-    enabled: true
-  observability:
-    metrics: {}
-  podAnnotations:
-    kubectl.kubernetes.io/default-container: otc-container
   additionalContainers:
-    - name: debug
-      image: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9bd872f8adc3138f7c3bd8267aa1a8ecb5cd2e7f3385b8434a684cfd52093909
-      command: ["/bin/sh", "-c"]
-      args:
-        - |
-          trap "exit 0" SIGTERM SIGINT
+    - args:
+        - 'trap "exit 0" SIGTERM SIGINT
+
           while true; do sleep 10 & wait $!; done
+
+          '
+      command:
+        - /bin/sh
+        - -c
+      image: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9bd872f8adc3138f7c3bd8267aa1a8ecb5cd2e7f3385b8434a684cfd52093909
+      name: debug
+      resources: {}
       volumeMounts:
-      - name: servicecert
-        mountPath: /etc/certs
-        readOnly: true
-      - name: serviceca
-        mountPath: /etc/pki/otc/ca.crt
-        subPath: service-ca.crt
-        readOnly: true
+        - mountPath: /etc/certs
+          name: servicecert
+          readOnly: true
+        - mountPath: /etc/pki/otc/ca.crt
+          name: serviceca
+          readOnly: true
+          subPath: service-ca.crt
+        - mountPath: /usr/bin/ciphers-test.sh
+          name: ciphers-test
+          subPath: ciphers-test.sh
   config:
+    exporters:
+      debug:
+        verbosity: detailed
+    processors:
+      batch: {}
     receivers:
       otlp:
         protocols:
           grpc:
             endpoint: 0.0.0.0:4317
             tls:
+              ca_file: /etc/pki/otc/ca.crt
               cert_file: /etc/certs/tls.crt
               key_file: /etc/certs/tls.key
-              ca_file: /etc/pki/otc/ca.crt
-              cipher_suites:
-                - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
-                - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
-                - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
-              max_version: '1.3'
-              min_version: '1.3'
               reload_interval: 5m
-    exporters:
-      debug:
-        verbosity: detailed
-    processors:
-      batch: {}
     service:
       pipelines:
         traces:
-          receivers: [otlp]
-          processors: [batch]
-          exporters: [debug]
+          exporters:
+            - debug
+          processors:
+            - batch
+          receivers:
+            - otlp
       telemetry:
         metrics:
           readers:
@@ -66,18 +60,64 @@ spec:
                   prometheus:
                     host: 0.0.0.0
                     port: 8888
-  volumes:
-  - name: serviceca
-    configMap:
-      name: openshift-service-ca.crt
-  - name: servicecert
-    secret:
-      secretName: tls-profile-collector
+  configVersions: 3
+  daemonSetUpdateStrategy: {}
+  deploymentUpdateStrategy: {}
+  enableServiceLinks: true
+  httpRoute:
+    enabled: false
+    gateway: ''
+  ingress:
+    route: {}
+  ipFamilyPolicy: SingleStack
+  managementState: managed
+  mode: deployment
+  networkPolicy:
+    enabled: true
+  observability:
+    metrics: {}
+  podAnnotations:
+    kubectl.kubernetes.io/default-container: otc-container
+  podDnsConfig: {}
+  replicas: 1
+  resources: {}
+  revisionHistoryLimit: 10
+  targetAllocator:
+    allocationStrategy: consistent-hashing
+    collectorNotReadyGracePeriod: 30s
+    collectorTargetReloadInterval: 30s
+    filterStrategy: relabel-config
+    observability:
+      metrics: {}
+    prometheusCR:
+      evaluationInterval: 30s
+      podMonitorNamespaceSelector: {}
+      probeNamespaceSelector: {}
+      scrapeConfigNamespaceSelector: {}
+      scrapeInterval: 30s
+      serviceMonitorNamespaceSelector: {}
+    resources: {}
+    revisionHistoryLimit: 10
+  upgradeStrategy: automatic
   volumeMounts:
-  - name: servicecert
-    mountPath: /etc/certs
-    readOnly: true
-  - name: serviceca
-    mountPath: /etc/pki/otc/ca.crt
-    subPath: service-ca.crt
-    readOnly: true
+    - mountPath: /etc/certs
+      name: servicecert
+      readOnly: true
+    - mountPath: /etc/pki/otc/ca.crt
+      name: serviceca
+      readOnly: true
+      subPath: service-ca.crt
+  volumes:
+    - configMap:
+        name: openshift-service-ca.crt
+      name: serviceca
+    - name: servicecert
+      secret:
+        secretName: tls-profile-collector
+    - configMap:
+        defaultMode: 493
+        items:
+          - key: ciphers.sh
+            path: ciphers-test.sh
+        name: ciphers-test
+      name: ciphers-test
